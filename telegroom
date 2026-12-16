@@ -1,0 +1,112 @@
+<!-- language: HTML, file: index.html -->
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Приватный доступ</title>
+<style>
+  :root {
+    --bg: #0e1621;
+    --panel: #17212b;
+    --accent: #2aabee;
+    --text: #e0e0e0;
+    --muted: #7a8a9a;
+    --border: #263445;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    background: radial-gradient(circle at top, #1b2a3a 0%, #0e1621 60%);
+    color: var(--text); font-family: 'Segoe UI', system-ui, Arial, sans-serif;
+  }
+  .card {
+    width: 100%; max-width: 400px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 32px; box-shadow: 0 12px 40px rgba(0,0,0,.5);
+  }
+  .logo { font-size: 40px; text-align: center; margin-bottom: 8px; }
+  h1 { font-size: 20px; margin: 0 0 24px; text-align: center; font-weight: 600; }
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  input {
+    width: 100%; padding: 12px 14px; background: #0e1621; border: 1px solid var(--border);
+    border-radius: 8px; color: var(--text); font-size: 15px; outline: none;
+  }
+  input:focus { border-color: var(--accent); }
+  button {
+    width: 100%; margin-top: 22px; padding: 13px; background: var(--accent); color: #fff;
+    border: 0; border-radius: 8px; font-size: 15px; font-weight: 600; cursor: pointer;
+    transition: background .2s;
+  }
+  button:hover { background: #1e8fd6; }
+  .error { color: #ff6060; font-size: 13px; margin-top: 12px; text-align: center; min-height: 18px; }
+  .hint { color: var(--muted); font-size: 12px; text-align: center; margin-top: 18px; }
+  #content { display: none; }
+  #content.show { display: block; }
+  .content-box {
+    width: 100%; max-width: 760px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 14px; padding: 32px;
+  }
+  .content-box h2 { margin-top: 0; }
+  .content-box p { line-height: 1.6; color: #c5d0dc; }
+  .tag { display: inline-block; background: #1e3a52; color: var(--accent);
+         padding: 4px 10px; border-radius: 6px; font-size: 12px; margin-right: 6px; }
+  .logout { background: #3a2a2a; margin-top: 24px; }
+  .logout:hover { background: #4a3535; }
+</style>
+</head>
+<body>
+
+<div class="card" id="loginCard">
+  <div class="logo">🔒</div>
+  <h1>Приватный доступ</h1>
+  <form id="loginForm">
+    <label>Логин</label>
+    <input id="login" type="text" autocomplete="off" required>
+    <label>Пароль</label>
+    <input id="pass" type="password" autocomplete="off" required>
+    <button type="submit">Войти</button>
+  </form>
+  <div class="error" id="error"></div>
+  <div class="hint">Доступ только для участников</div>
+</div>
+
+<div class="content-box" id="content">
+  <h2>Добро пожаловать 👋</h2>
+  <p>Это приватная страница сообщества. Здесь размещаются материалы, доступные только участникам.</p>
+  <p>
+    <span class="tag">#архив</span>
+    <span class="tag">#ссылки</span>
+    <span class="tag">#материалы</span>
+  </p>
+  <p>Замени этот текст на свой контент: ссылки на канал, файлы, инструкции, обновления.</p>
+  <button class="logout" onclick="logout()">Выйти</button>
+</div>
+
+<script>
+  const USERS = {
+    "admin": "755",
+    "guest": "1234"
+  };
+  if (sessionStorage.getItem("auth") === "ok") showContent();
+  document.getElementById("loginForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const u = document.getElementById("login").value.trim();
+    const p = document.getElementById("pass").value;
+    if (USERS[u] && USERS[u] === p) {
+      sessionStorage.setItem("auth", "ok");
+      showContent();
+    } else {
+      document.getElementById("error").textContent = "Неверный логин или пароль";
+    }
+  });
+  function showContent() {
+    document.getElementById("loginCard").style.display = "none";
+    document.getElementById("content").classList.add("show");
+  }
+  function logout() {
+    sessionStorage.removeItem("auth");
+    location.reload();
+  }
+</script>
+</body>
+</html>
